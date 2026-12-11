@@ -2,7 +2,7 @@ spring:
   application:
     name: bitacorafct
   profiles:
-    active: dev # Perfil por defecto al arrancar desde el IDE
+    active: dev
   thymeleaf:
     cache: false
     prefix: classpath:/templates/
