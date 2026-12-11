@@ -2,6 +2,7 @@ package com.bitacorafct.bitacorafct.service;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -12,14 +13,15 @@ import com.bitacorafct.bitacorafct.domain.CierreSemanal;
 import com.bitacorafct.bitacorafct.domain.Jornada;
 import com.bitacorafct.bitacorafct.dto.CierreDTO;
 import com.bitacorafct.bitacorafct.dto.JornadaResumenDTO;
+import com.bitacorafct.bitacorafct.exception.JornadaCerradaException;
 import com.bitacorafct.bitacorafct.exception.JornadaDuplicadaException;
 import com.bitacorafct.bitacorafct.exception.JornadaNoEncontradaException;
 import com.bitacorafct.bitacorafct.exception.LimiteHorasExcedidoException;
 import com.bitacorafct.bitacorafct.exception.SemanaVaciaException;
 import com.bitacorafct.bitacorafct.exception.SemanaYaCerradaException;
 import com.bitacorafct.bitacorafct.repository.ActividadRepository;
-import com.bitacorafct.bitacorafct.repository.JornadaRepository;
 import com.bitacorafct.bitacorafct.repository.CierreSemanalRepository;
+import com.bitacorafct.bitacorafct.repository.JornadaRepository;
 
 @Service
 public class JornadaService {
@@ -49,6 +51,10 @@ public class JornadaService {
 	public void anadirActividad(Long jornadaId, String descripcion, double horas) {
 		Jornada jornada = jornadaRepository.findById(jornadaId)
 				.orElseThrow(() -> new JornadaNoEncontradaException(jornadaId));
+		
+		if (jornada.estaCerrada()) {
+			throw new JornadaCerradaException(jornadaId);
+		}
 
 		double horasRegistradas = actividadRepository.sumarHorasDeJornada(jornadaId);
 
@@ -83,28 +89,29 @@ public class JornadaService {
 
 	@Transactional
 	public CierreDTO cerrarSemana(LocalDate diaDeLaSemana) {
-		LocalDate lunes = diaDeLaSemana.with(DayOfWeek.MONDAY);
-		LocalDate domingo = diaDeLaSemana.with(DayOfWeek.SUNDAY);
+	    LocalDate lunes = diaDeLaSemana.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+	    LocalDate domingo = lunes.plusDays(6);
 
-		if (cierreSemanalRepository.existsByLunes(lunes)) {
-			throw new SemanaYaCerradaException(lunes);
-		}
+	    if (cierreSemanalRepository.existsByLunes(lunes)) {
+	        throw new SemanaYaCerradaException(lunes);
+	    }
 
-		List<Jornada> jornadas = jornadaRepository.findByFechaBetweenOrderByFechaAsc(lunes, domingo);
-		if (jornadas.isEmpty()) {
-			throw new SemanaVaciaException(lunes);
-		}
-		double totalHoras = actividadRepository.sumarHorasEntre(lunes, domingo);
+	    List<Jornada> jornadas = jornadaRepository.findByFechaBetweenOrderByFechaAsc(lunes, domingo);
+	    if (jornadas.isEmpty()) {
+	        throw new SemanaVaciaException(lunes);
+	    }
 
-		CierreSemanal cierre = cierreSemanalRepository.save(new CierreSemanal(lunes, totalHoras));
-		cierre = cierreSemanalRepository.save(cierre);
+	    double totalHoras = actividadRepository.sumarHorasEntre(lunes, domingo);
+	    CierreSemanal cierre = new CierreSemanal(lunes, totalHoras);
+	    cierreSemanalRepository.save(cierre);
 
-		for (Jornada jornada : jornadas) {
-			jornada.asignarCierre(cierre);
+	    jornadas.forEach(jornada -> jornada.asignarCierre(cierre));
+	    
+	   /* for (Jornada jornada : jornadas) {
+	        jornada.asignarCierre(cierre);  
+	    }*/
 
-		}
-
-		return new CierreDTO(lunes, totalHoras, jornadas.size());
+	    return new CierreDTO(lunes, totalHoras, jornadas.size());
 	}
-
+	
 }
