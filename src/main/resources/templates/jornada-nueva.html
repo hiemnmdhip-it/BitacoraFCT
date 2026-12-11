@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nueva jornada - BitácoraFCT</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; max-width: 720px; }
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; }
+        input[type="date"], textarea { width: 100%; box-sizing: border-box; padding: .5rem; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+        textarea { min-height: 180px; resize: vertical; }
+        .field-error { display: block; color: #b91c1c; font-size: 0.85rem; margin-top: 6px; }
+        .input-error { border-color: #ef4444 !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25); }
+        .form-hint { display: block; color: #666; font-size: 0.8rem; margin-top: 4px; }
+        .btn-submit { padding: .6rem 1.2rem; font: inherit; cursor: pointer; }
+        .btn-cancel { margin-left: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Nueva jornada</h1>
+    <form th:action="@{/jornadas/nueva}" th:object="${jornadaForm}" method="post" novalidate>
+
+        <div class="form-group">
+            <label for="fecha">Fecha</label>
+            <input type="date" th:field="*{fecha}" th:errorclass="input-error">
+            <span class="form-hint">De lunes a viernes, hoy o un día anterior.</span>
+            <span class="field-error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error de fecha</span>
+        </div>
+
+        <div class="form-group">
+            <label for="reflexion">Reflexión del día</label>
+            <textarea th:field="*{reflexion}" th:errorclass="input-error"
+                      placeholder="¿Qué has hecho hoy? ¿Qué has aprendido? ¿Qué dificultades has tenido?"></textarea>
+            <span class="form-hint">Entre 50 y 2000 caracteres.</span>
+            <span class="field-error" th:if="${#fields.hasErrors('reflexion')}" th:errors="*{reflexion}">Error de reflexión</span>
+        </div>
+
+        <button type="submit" class="btn-submit">Guardar jornada</button>
+        <a th:href="@{/jornadas}" class="btn-cancel">← Cancelar y volver</a>
+    </form>
+</body>
+</html>
