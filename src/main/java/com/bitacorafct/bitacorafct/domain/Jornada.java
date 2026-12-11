@@ -50,7 +50,7 @@ public class Jornada {
     }
     
     public void asignarCierre(CierreSemanal cierre) {
-    	if (!tieneReflexion()) {
+    	if (!this.tieneReflexion()) {
     		throw new JornadaSinReflexionException(this.reflexion);
     	}
     	this.cierreSemanal = cierre;
