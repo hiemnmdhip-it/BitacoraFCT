@@ -12,7 +12,7 @@ spring:
         web-allow-others: false
   jpa:
     hibernate:
-      ddl-auto: create-drop # Recrea las tablas al arrancar y las limpia al apagar
+      ddl-auto: create-drop
     show-sql: true
     properties:
       hibernate:
