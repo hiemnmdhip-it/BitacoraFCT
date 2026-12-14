@@ -15,10 +15,18 @@
         .cerrada { color: #666; font-weight: bold; }
         .vacio { padding: 1rem; background: #f6f6f6; border: 1px dashed #aaa; }
         form.cierre { margin-bottom: 1.5rem; }
+        .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+        .cabecera h1 { margin: 0; }
+        .btn-nueva { display: inline-block; padding: .5rem 1rem; background: #0b5cad; color: #fff;
+                     text-decoration: none; border-radius: 4px; font-weight: bold; }
+        .btn-nueva:hover { background: #094a8a; }
     </style>
 </head>
 <body>
-    <h1>Jornadas de prácticas</h1>
+    <div class="cabecera">
+        <h1>Jornadas de prácticas</h1>
+        <a th:href="@{/jornadas/nueva}" class="btn-nueva">+ Nueva jornada</a>
+    </div>
 
     <form class="cierre" method="post" th:action="@{/semanas/cerrar}">
         <label for="fecha">Cerrar la semana que contiene el día:</label>
